@@ -30,7 +30,12 @@ const DROPPED_BITS: u32 = 8;
 const HNS_PER_SECOND: u64 = 10_000_000;
 
 type Create = unsafe extern "system" fn(*mut *mut c_void) -> HRESULT;
-type FromUrl = unsafe extern "system" fn(PCWSTR, *mut c_void, *mut *mut c_void) -> HRESULT;
+type CreateBuffer = unsafe extern "system" fn(u32, *mut *mut c_void) -> HRESULT;
+type WriterFromUrl =
+    unsafe extern "system" fn(PCWSTR, *mut c_void, *mut c_void, *mut *mut c_void) -> HRESULT;
+type ReaderFromUrl = unsafe extern "system" fn(PCWSTR, *mut c_void, *mut *mut c_void) -> HRESULT;
+type ListTypes =
+    unsafe extern "system" fn(*const GUID, u32, *mut c_void, *mut *mut c_void) -> HRESULT;
 
 /// The functions are looked up while the app runs. An app that names them in its exe does not
 /// even start on the editions of Windows that come without them.
@@ -38,11 +43,10 @@ type FromUrl = unsafe extern "system" fn(PCWSTR, *mut c_void, *mut *mut c_void) 
 pub struct MediaFoundation {
     media_type: Create,
     sample: Create,
-    buffer: unsafe extern "system" fn(u32, *mut *mut c_void) -> HRESULT,
-    writer:
-        unsafe extern "system" fn(PCWSTR, *mut c_void, *mut c_void, *mut *mut c_void) -> HRESULT,
-    reader: FromUrl,
-    types: unsafe extern "system" fn(*const GUID, u32, *mut c_void, *mut *mut c_void) -> HRESULT,
+    buffer: CreateBuffer,
+    writer: WriterFromUrl,
+    reader: ReaderFromUrl,
+    types: ListTypes,
 }
 
 /// Nothing when this PC cannot write MP3.
@@ -63,15 +67,24 @@ pub fn load() -> Option<MediaFoundation> {
             std::mem::transmute::<Plain, _>(find(platform, s!("MFStartup"))?);
         start(MF_VERSION, MFSTARTUP_LITE).ok().ok()?;
         MediaFoundation {
-            media_type: std::mem::transmute::<Plain, _>(find(platform, s!("MFCreateMediaType"))?),
-            sample: std::mem::transmute::<Plain, _>(find(platform, s!("MFCreateSample"))?),
-            buffer: std::mem::transmute::<Plain, _>(find(platform, s!("MFCreateMemoryBuffer"))?),
-            writer: std::mem::transmute::<Plain, _>(find(files, s!("MFCreateSinkWriterFromURL"))?),
-            reader: std::mem::transmute::<Plain, _>(find(
+            media_type: std::mem::transmute::<Plain, Create>(find(
+                platform,
+                s!("MFCreateMediaType"),
+            )?),
+            sample: std::mem::transmute::<Plain, Create>(find(platform, s!("MFCreateSample"))?),
+            buffer: std::mem::transmute::<Plain, CreateBuffer>(find(
+                platform,
+                s!("MFCreateMemoryBuffer"),
+            )?),
+            writer: std::mem::transmute::<Plain, WriterFromUrl>(find(
+                files,
+                s!("MFCreateSinkWriterFromURL"),
+            )?),
+            reader: std::mem::transmute::<Plain, ReaderFromUrl>(find(
                 files,
                 s!("MFCreateSourceReaderFromURL"),
             )?),
-            types: std::mem::transmute::<Plain, _>(find(
+            types: std::mem::transmute::<Plain, ListTypes>(find(
                 topology,
                 s!("MFTranscodeGetAudioOutputAvailableTypes"),
             )?),
