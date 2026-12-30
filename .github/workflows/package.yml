@@ -3,6 +3,10 @@ name: Package
 
 on:
   workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: true
     outputs:
       name:
         value: ${{ jobs.build.outputs.name }}
@@ -11,6 +15,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/package.yml
+      - .github/workflows/release.yml
       - Cargo.lock
       - Cargo.toml
       - crates/transcriber/**
@@ -30,6 +35,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.commit }}
       - run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
