@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: cargo xtask check
+
+  # Whether the programs in terms.tsv really say what it claims.
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo xtask sources
+
+  build:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      # Without the GPU, which would need the Vulkan SDK here.
+      - run: cargo build --release --locked --package recorder-app --package recorder-cli --package recorder-transcriber
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          path: |
+            target/release/*.exe
+            target/release/*.dll

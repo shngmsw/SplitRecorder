@@ -1,0 +1,10 @@
+The app does not contain these. It downloads them when the user asks for the first transcript.
+
+Cohere Transcribe 2 nano, by Cohere Labs, under the Apache License 2.0
+https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+https://www.apache.org/licenses/LICENSE-2.0
+Converted to GGUF and reduced to 8 bits by the transcribe.cpp project.
+https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf
+
+Silero VAD, by the Silero Team, under the MIT License
+https://github.com/snakers4/silero-vad

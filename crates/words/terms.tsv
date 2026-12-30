@@ -1,0 +1,137 @@
+term	kind	software	quote	source
+既定	noun	OBS Studio	既定	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+マイク	noun	OBS Studio	マイク	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+デスクトップ音声	noun	OBS Studio	デスクトップ音声	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+デスクトップ	noun	VLC	デスクトップ	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+録音開始	noun	Audacity	録音開始:	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+録音停止	noun	Audacity	録音停止予定:	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+停止	noun	Audacity	停止	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+再試行	noun	OBS Studio	再試行	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+録音	noun	Audacity	録音	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+フォルダー	noun	VLC	フォルダー	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+準備	noun	Visual Studio Code	準備中	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+保存	noun	OBS Studio	保存	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+無音	noun	Audacity	無音	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+エラー	noun	OBS Studio	エラー	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+録音可能	noun	Audacity	録音可能なストレージ空き容量: %s	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+約	noun	Visual Studio Code	残り約 {0}	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+分	noun	OBS Studio	分	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+時間	noun	OBS Studio	時間	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+秒	noun	OBS Studio	秒	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+再接続中	noun	OBS Studio	再接続中	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+保存先	noun	Visual Studio Code	保存先	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+ファイル	noun	Audacity	ファイル	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+空き容量	noun	qBittorrent	空き容量:	https://github.com/qbittorrent/qBittorrent/blob/5bb766141be56ac2597f5457b99c6129b32514ee/src/lang/qbittorrent_ja.ts
+通話	noun	Visual Studio Code	通話 ID: {0}	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+最小化	noun	VLC	最小化	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+コンパクト表示	noun	Visual Studio Code	コンパクト表示	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+メニュー	noun	OBS Studio	メニュー	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+キャンセル	noun	OBS Studio	キャンセル	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+ウィンドウ	noun	VLC	ウィンドウ	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+表示	noun	OBS Studio	表示	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+保存先フォルダー	noun	Visual Studio Code	保存先フォルダーの選択	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+終了	noun	OBS Studio	終了	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+設定	noun	OBS Studio	設定	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+変更	noun	VLC	変更	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+ファイル形式	noun	VLC	ファイル形式:	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+ミックス	noun	Audacity	ミックス	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+ショートカット	noun	Audacity	ショートカット	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+なし	noun	OBS Studio	なし	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+クリア	noun	OBS Studio	クリア	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+閉じるとき	noun	Buzz	閉じるときにシステムトレイに格納	https://github.com/chidiwilliams/buzz/blob/fde9c1978e3491be4779e7528c72967560a70800/buzz/locale/ja_JP/LC_MESSAGES/buzz.po
+毎回確認	noun	Audacity	毎回確認(&A)	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+システムトレイ	noun	OBS Studio	システムトレイ	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+格納	noun	Buzz	閉じるときにシステムトレイに格納	https://github.com/chidiwilliams/buzz/blob/fde9c1978e3491be4779e7528c72967560a70800/buzz/locale/ja_JP/LC_MESSAGES/buzz.po
+更新	noun	OBS Studio	更新	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+確認	noun	Audacity	確認	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+起動時	noun	OBS Studio	起動時に表示	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+バージョン	noun	Audacity	バージョン	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+キー	noun	Audacity	キー	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+他のアプリ	noun	Visual Studio Code	他のアプリのスクリーンショットを添付する	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+再生	noun	Audacity	再生	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+一時停止	noun	Audacity	一時停止	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+名前	noun	Audacity	名前	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+作成	noun	Audacity	作成	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+削除	noun	OBS Studio	削除	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+変換	noun	VLC	変換	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+ごみ箱	noun	Visual Studio Code	このファイルはごみ箱から復元できます。	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+文字起こし	noun	Buzz	文字起こし	https://github.com/chidiwilliams/buzz/blob/fde9c1978e3491be4779e7528c72967560a70800/buzz/locale/ja_JP/LC_MESSAGES/buzz.po
+自動	noun	OBS Studio	自動	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+推奨	noun	Audacity	モノラルをデュアルモノラルとして扱う（推奨）(&T)	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+開始	noun	Audacity	開始	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+ダウンロード	noun	Audacity	ダウンロード	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+音声認識モデル	noun	Visual Studio Code	音声認識モデルをダウンロード中… {0}%	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+モデル	noun	Buzz	モデル	https://github.com/chidiwilliams/buzz/blob/fde9c1978e3491be4779e7528c72967560a70800/buzz/locale/ja_JP/LC_MESSAGES/buzz.po
+サイズ	noun	Audacity	サイズ	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+展開	noun	Audacity	展開	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+新しいバージョン	noun	Buzz	新しいバージョン:	https://github.com/chidiwilliams/buzz/blob/fde9c1978e3491be4779e7528c72967560a70800/buzz/locale/ja_JP/LC_MESSAGES/buzz.po
+インストール	noun	VLC	インストール	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+署名	noun	VLC	無効な署名	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+元	noun	Audacity	元の名前と同じです	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+接続	noun	Visual Studio Code	接続	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+サーバー	noun	OBS Studio	サーバー	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+録音ファイル	noun	Audacity	録音ファイルの保存時にエラーが起きました。	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+オーディオ	noun	Audacity	オーディオ	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+オーディオデバイス	noun	Audacity	オーディオデバイス	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+一覧	noun	Visual Studio Code	一覧	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+アプリ	noun	Audacity	アプリ	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+再生デバイス	noun	Audacity	再生デバイス	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+デバイス	noun	Audacity	デバイス	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+情報	noun	Audacity	情報	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+未接続	noun	Visual Studio Code	未接続	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+この	modifier	Visual Studio Code	このファイルを元に戻す	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+選択した	modifier	Audacity	選択した長さ	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+ダウンロードした	modifier	qBittorrent	ダウンロードしたエピソードのクリア	https://github.com/qbittorrent/qBittorrent/blob/5bb766141be56ac2597f5457b99c6129b32514ee/src/lang/qbittorrent_ja.ts
+未対応の	modifier	Audacity	未対応のファイル形式:	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+既に	modifier	OBS Studio	この名前は既に使用されています。	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+閉じる	predicate	OBS Studio	閉じる	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+開く	predicate	Audacity	開く	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+戻す	predicate	OBS Studio	元に戻す	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+戻る	predicate	OBS Studio	戻る	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+です	ending	Audacity	元の名前と同じです	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+しますか	ending	OBS Studio	録画を停止しますか？	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+使用中です	predicate	Visual Studio Code	ファイルは使用中です	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+確認してください	predicate	VLC	詳細はログを確認してください。	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+押してください	predicate	Visual Studio Code	続行するには何かキーを押してください...	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+できない場合があります	ending	Visual Studio Code	一部の実行履歴を利用できない場合があります。	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+ありません	predicate	OBS Studio	更新はありません	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+検出されませんでした	predicate	Visual Studio Code	リポジトリは検出されませんでした。	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+見つかりません	predicate	Audacity	見つかりません	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+書き込めません	predicate	Audacity	OGG ページを書き込めません	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+読み込めません	predicate	Visual Studio Code	自動化を読み込めません	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+開けません	predicate	Audacity	「%s」を開けません	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+使用できません	predicate	Visual Studio Code	使用できません	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+使用されています	predicate	OBS Studio	この名前は既に使用されています。	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+不足しています	predicate	Visual Studio Code	ディスク領域が不足しています	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+中断されました	predicate	qBittorrent	操作が中断されました	https://github.com/qbittorrent/qBittorrent/blob/5bb766141be56ac2597f5457b99c6129b32514ee/src/lang/qbittorrent_ja.ts
+失敗しました	predicate	Audacity	失敗しました。	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+発生しました	predicate	Visual Studio Code	例外が発生しました	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+保存しました	predicate	Audacity	%s を保存しました	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+キャンセルしました	predicate	Audacity	アップロードをキャンセルしました	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+変更されました	predicate	Visual Studio Code	変更されました	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+切断されました	predicate	Visual Studio Code	環境が切断されました	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+正しくありません	predicate	qBittorrent	優先度が正しくありません	https://github.com/qbittorrent/qBittorrent/blob/5bb766141be56ac2597f5457b99c6129b32514ee/src/lang/qbittorrent_ja.ts
+破損しています	predicate	VLC	ファイルが破損しています	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+応答しません	predicate	VLC	拡張機能が応答しません!	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+サポートされていません	predicate	Visual Studio Code	{0} ではサポートされていません	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+接続できません	predicate	Visual Studio Code	環境に接続できません	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+取得できません	predicate	qBittorrent	取得できません	https://github.com/qbittorrent/qBittorrent/blob/5bb766141be56ac2597f5457b99c6129b32514ee/src/lang/qbittorrent_ja.ts
+移動できません	predicate	Audacity	トラック間で移動できません	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+作成できません	predicate	qBittorrent	保存パスを作成できません	https://github.com/qbittorrent/qBittorrent/blob/5bb766141be56ac2597f5457b99c6129b32514ee/src/lang/qbittorrent_ja.ts
+変更できません	predicate	Visual Studio Code	既定のプロファイル名を変更できません	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+保存できません	predicate	VLC	設定を保存できません	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+開始できません	predicate	Visual Studio Code	開始できませんでした	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+展開できません	predicate	Audacity	クラウドプロジェクトのブロックを展開できません	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+更新できません	predicate	Visual Studio Code	環境を更新できませんでした。	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+中	suffix	OBS Studio	録画中	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+待ち	suffix	Audacity	再生待ち	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+一覧	suffix	VLC	入力一覧	https://github.com/videolan/vlc/blob/0299ae9af2c2691cbee4c5984bba80e42222ac6e/po/ja.po
+できません	ending	Audacity	判定できません	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+動作	noun	qBittorrent	ダブルクリック時の動作	https://github.com/qbittorrent/qBittorrent/blob/5bb766141be56ac2597f5457b99c6129b32514ee/src/lang/qbittorrent_ja.ts
+インターネット接続	noun	OBS Studio	インターネット接続を確認してから	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+検証	noun	Visual Studio Code	変更の検証	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
+書き込みエラー	noun	Audacity	ファイル書き込みエラー	https://github.com/audacity/audacity/blob/997a7061bd6dfc947125a8637b5a9fdbae9cd2da/au3/locale/ja.po
+音声	noun	OBS Studio	マイク音声	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+今すぐ更新	noun	OBS Studio	今すぐ更新	https://github.com/obsproject/obs-studio/blob/e34d7ce628c70bb3bb57565559fa19525d0b691d/frontend/data/locale/ja-JP.ini
+あります	predicate	qBittorrent	qBittorrentのアップデートがあります	https://github.com/qbittorrent/qBittorrent/blob/5bb766141be56ac2597f5457b99c6129b32514ee/src/lang/qbittorrent_ja.ts
+発話	noun	Visual Studio Code	発話を停止した後	https://github.com/microsoft/vscode-loc/blob/f2ec9f33e8558c4d98766c64f312382fc985d9e2/i18n/vscode-language-pack-ja/translations/main.i18n.json
