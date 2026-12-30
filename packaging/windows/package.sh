@@ -90,4 +90,8 @@ if [ -n "$missing" ]; then
 fi
 
 (cd "$work" && zip --quiet --recurse-paths "$app-windows-x64.zip" "$app")
+# What is inside, to compare two packages without having both.
+(cd "$folder" && find . -type f -printf '%s %P\n' | sort -k 2 | while read -r size file; do
+    printf '%s %10d %s\n' "$(sha256sum "$file" | cut -c 1-64)" "$size" "$file"
+done)
 sha256sum "$work/$app-windows-x64.zip"
