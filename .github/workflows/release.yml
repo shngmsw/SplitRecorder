@@ -1,23 +1,79 @@
-# Builds the package and puts it into a draft release. Only the owner starts this, and only the
-# owner publishes the draft.
+# Publishes a version once it is on main and CI has passed there. The version is the one in
+# Cargo.toml. When it is out already, nothing happens. Starting this by hand tries again.
 name: Release
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions: {}
 
 concurrency: release
 
+env:
+  # Main may have moved on since CI looked at it, so this is not simply the newest commit.
+  COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
+  version:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
+      github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      commit: ${{ env.COMMIT }}
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.COMMIT }}
+      - id: look
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(cargo metadata --locked --no-deps --format-version 1 |
+            jq --raw-output '.packages[] | select(.name == "recorder-app") | .version')
+          released=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name')
+          if grep --quiet --line-regexp --fixed-strings "v$version" <<<"$released"; then
+            echo "$version is out already."
+            echo new=false >>"$GITHUB_OUTPUT"
+            exit
+          fi
+          passed=$(gh api --method GET "repos/$GH_REPO/actions/workflows/ci.yml/runs" \
+            -f head_sha="$COMMIT" -f event=push -f status=success --jq .total_count)
+          if [ "$passed" = 0 ]; then
+            echo "::error::CI has not passed on $COMMIT."
+            exit 1
+          fi
+          # The first version has no older one to tell about it. An app that is out there takes
+          # only what the owner signed, and would never hear of a version without a signature.
+          if [ "$version" != 0.1.0 ]; then
+            echo "::error::$version needs latest.txt and its signature, and nothing makes them here yet."
+            exit 1
+          fi
+          test -s "docs/releases/$version.md"
+          echo new=true >>"$GITHUB_OUTPUT"
+
   package:
-    if: github.ref == 'refs/heads/main'
+    needs: version
+    if: needs.version.outputs.new == 'true'
     uses: ./.github/workflows/package.yml
+    with:
+      commit: ${{ needs.version.outputs.commit }}
     permissions:
       contents: read
 
-  draft:
-    needs: package
+  publish:
+    needs: [version, package]
     runs-on: ubuntu-24.04
     # This job can write to the repository, so it runs nothing but `gh`.
     permissions:
@@ -31,7 +87,6 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
-      - name: Make the draft
-        run: |
+      - run: |
           gh release create "v$VERSION" "$NAME-windows-x64.zip" \
-            --draft --target "$GITHUB_SHA" --title "$NAME $VERSION" --notes-file notes.md
+            --target "$COMMIT" --title "$NAME $VERSION" --notes-file notes.md
