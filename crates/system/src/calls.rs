@@ -1,6 +1,6 @@
 #![expect(
     unsafe_code,
-    reason = "these four Windows calls have no safe wrapper that is small"
+    reason = "these few Windows calls have no safe wrapper that is small"
 )]
 
 use std::ffi::c_void;
@@ -24,6 +24,7 @@ unsafe extern "system" {
     fn SetEvent(event: *mut c_void) -> i32;
     fn WaitForSingleObject(object: *mut c_void, millis: u32) -> u32;
     fn GetLastError() -> u32;
+    fn CloseHandle(object: *mut c_void) -> i32;
 }
 
 /// Windows keeps this per thread, so it must not move to another one.
@@ -66,8 +67,13 @@ pub fn claim_name(name: &str, on_later: impl Fn() + Send + 'static) -> bool {
         return true;
     }
     if error == ERROR_ALREADY_EXISTS {
-        // SAFETY: `event` is a valid handle. Windows closes it when this process ends.
-        unsafe { SetEvent(event) };
+        // The name exists for as long as anyone has it open, so this app would keep it taken for
+        // its own next try.
+        // SAFETY: `event` is a valid handle and is not used again.
+        unsafe {
+            SetEvent(event);
+            CloseHandle(event);
+        }
         return false;
     }
     let event = event as usize;
@@ -83,10 +89,6 @@ pub fn claim_name(name: &str, on_later: impl Fn() + Send + 'static) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    unsafe extern "system" {
-        fn CloseHandle(object: *mut c_void) -> i32;
-    }
 
     /// After an update the new version asks again and again until the old one has ended.
     #[test]

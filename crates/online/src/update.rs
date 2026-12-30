@@ -161,7 +161,10 @@ impl Prepared {
             if let Err(error) = change(&file, &self.app, &new, &old) {
                 put_back(&file, &self.app, &old);
                 for file in moved.iter().rev() {
-                    put_back(file, &self.app, &old);
+                    if !put_back(file, &self.app, &old) {
+                        // The old version had no such file.
+                        std::fs::remove_file(self.app.join(file)).ok();
+                    }
                 }
                 return Err(error.into());
             }
@@ -184,11 +187,14 @@ fn change(file: &Path, app: &Path, new: &Path, old: &Path) -> std::io::Result<()
     std::fs::rename(new.join(file), now)
 }
 
-fn put_back(file: &Path, app: &Path, old: &Path) {
+/// False when there is no old file.
+fn put_back(file: &Path, app: &Path, old: &Path) -> bool {
     let aside = old.join(file);
-    if aside.exists() {
+    let is_there = aside.exists();
+    if is_there {
         std::fs::rename(aside, app.join(file)).ok();
     }
+    is_there
 }
 
 /// Every file below `folder`, by its path from there.
@@ -371,14 +377,23 @@ mod tests {
             &[
                 ("App/app.exe", "new app"),
                 ("App/transcribe/a.dll", "new library"),
+                ("App/first-in-this-version.txt", "new"),
                 ("App/mine.txt/x.txt", "cannot be written"),
             ],
         );
+        let everything = || {
+            let mut files = files(&app.0).unwrap();
+            files.sort();
+            files
+        };
+        let before = everything();
         let newer = check(&owner.source(), "0.1.0").unwrap().unwrap();
         let ready = quietly(&newer, &app).unwrap();
         assert!(ready.install().is_err());
         assert_eq!(app.says("app.exe"), "old app");
         assert_eq!(app.says("transcribe/a.dll"), "old library");
         assert_eq!(app.says("mine.txt"), "mine");
+        tidy(&app.0, "app");
+        assert_eq!(everything(), before);
     }
 }

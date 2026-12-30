@@ -48,6 +48,7 @@ Cargo.toml のバージョンがまだ公開されていなければ、main の 
 | 前の録音を上書きしない | `test:an_existing_take_is_never_overwritten` |
 | マイクが抜けても録音を続ける | `test:an_unplugged_headset_comes_back_into_the_same_file` |
 | 録音中は、PCを自動でスリープさせない | `test:windows_agrees_to_stay_awake` |
+| 機器のドライバーが応答しなくても、8秒で知らせる | `test:a_device_that_never_answers_does_not_hold_up_the_message` |
 | 設定ファイルが壊れていても開ける | `test:settings_come_back_as_they_were_left` |
 | 2つ同時に動かさない | `test:a_second_start_shows_the_first_app_instead` |
 | 落ちる書き方をしない | `lint:unwrap_used` `lint:expect_used` `lint:panic` `lint:indexing_slicing` |
@@ -57,7 +58,8 @@ Cargo.toml のバージョンがまだ公開されていなければ、main の 
 | 画面の言葉は crates/words/src/lib.rs だけに書き、terms.tsv にある実在のソフトの語だけで作る | `rule:words-live-in-one-file` `rule:words-are-real` `type:Words` `test:every_wording_that_was_ever_sent_back_is_refused` |
 | 受け取ったファイルは、あらかじめ決まった中身と一致したときだけ使う | `test:a_file_that_is_not_the_expected_one_is_thrown_away` `test:the_model_is_there_only_when_all_of_it_is` |
 | 配布する人の鍵で署名した新しいバージョンだけを入れる | `test:only_what_the_owner_signed_is_installed` `test:the_app_can_read_its_key_and_refuses_what_another_key_signed` `test:the_same_or_an_older_version_is_no_update` |
-| 更新が途中で失敗したら、前のバージョンに戻す | `test:an_update_that_fails_half_way_leaves_the_old_version` |
+| 更新のあと、前のアプリが終わりしだい新しいほうが起動する | `test:a_name_is_free_again_when_its_owner_ends_even_for_an_app_that_asked_before` |
+| 更新が途中で失敗したら、前のバージョンに戻し、新しいファイルも残さない | `test:an_update_that_fails_half_way_leaves_the_old_version` |
 | GPU は、測って速く、文章も合っているときだけ推奨にする | `test:the_gpu_is_recommended_only_when_it_is_faster_and_right` |
 | 録音している間は、新しい文字起こしを始めない | `test:takes_are_written_down_in_order_and_only_after_the_recording` |
 | 公開してはいけないアドレスを載せない | `rule:safe-to-publish` |
