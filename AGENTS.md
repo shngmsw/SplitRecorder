@@ -4,6 +4,7 @@
 
 変更したら `cargo xtask check` を通す。CI も同じコマンドだけを実行する。
 画面や録音に触れた変更は、続けて `.claude/skills/verify-recorder/SKILL.md` で実際に動かす。
+配布する ZIP は `packaging/windows/package.sh` で組み立てる。GitHub の Release も同じものを使い、説明文は `docs/releases` から取る。
 
 ## 置き場所
 

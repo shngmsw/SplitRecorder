@@ -1,0 +1,2 @@
+# The libraries that find speech, as their makers publish them for Python.
+sherpa-onnx-core==2.0.4 --hash=sha256:c4ae7a06bedc35b52f1278c2dbddd5d33758ae0573a11357bcf87577c8502574

@@ -1,0 +1,37 @@
+# Builds the package and puts it into a draft release. Only the owner starts this, and only the
+# owner publishes the draft.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: release
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/package.yml
+    permissions:
+      contents: read
+
+  draft:
+    needs: package
+    runs-on: ubuntu-24.04
+    # This job can write to the repository, so it runs nothing but `gh`.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NAME: ${{ needs.package.outputs.name }}
+      VERSION: ${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - name: Make the draft
+        run: |
+          gh release create "v$VERSION" "$NAME-windows-x64.zip" \
+            --draft --target "$GITHUB_SHA" --title "$NAME $VERSION" --notes-file notes.md

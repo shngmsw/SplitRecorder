@@ -1,0 +1,68 @@
+# The package for Windows, as people download it. The release workflow uses it too.
+name: Package
+
+on:
+  workflow_call:
+    outputs:
+      name:
+        value: ${{ jobs.build.outputs.name }}
+      version:
+        value: ${{ jobs.build.outputs.version }}
+  pull_request:
+    paths:
+      - .github/workflows/package.yml
+      - Cargo.lock
+      - Cargo.toml
+      - crates/transcriber/**
+      - packaging/**
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # On Linux because the Vulkan SDK for Windows would ask to accept its terms.
+    runs-on: ubuntu-24.04
+    outputs:
+      name: ${{ steps.app.outputs.name }}
+      version: ${{ steps.app.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            cmake ninja-build zip g++-mingw-w64-x86-64-posix glslc libvulkan-dev spirv-headers
+      - run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
+      - run: packaging/windows/package.sh
+      - id: app
+        run: |
+          cargo metadata --locked --no-deps --format-version 1 |
+            jq --raw-output '.packages[] | select(.name == "recorder-app")
+              | "name=" + (.targets[] | select(.kind == ["bin"]) | .name), "version=" + .version' |
+            tee --append "$GITHUB_OUTPUT"
+      - run: cp "docs/releases/$VERSION.md" target/package/notes.md
+        env:
+          VERSION: ${{ steps.app.outputs.version }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: |
+            target/package/*.zip
+            target/package/notes.md
+
+  # Whether Windows finds the libraries for transcripts. The window needs a real screen.
+  start:
+    needs: build
+    runs-on: windows-latest
+    env:
+      NAME: ${{ needs.build.outputs.name }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - shell: bash
+        run: |
+          unzip -q "$NAME-windows-x64.zip"
+          "$NAME/transcribe/transcribe.exe" gpus
