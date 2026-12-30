@@ -79,3 +79,27 @@ pub fn claim_name(name: &str, on_later: impl Fn() + Send + 'static) -> bool {
     });
     true
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    unsafe extern "system" {
+        fn CloseHandle(object: *mut c_void) -> i32;
+    }
+
+    /// After an update the new version asks again and again until the old one has ended.
+    #[test]
+    fn a_name_is_free_again_when_its_owner_ends_even_for_an_app_that_asked_before() {
+        let name = format!("recorder-ends-{}", std::process::id());
+        let wide: Vec<u16> = format!("Local\\{name}").encode_utf16().chain([0]).collect();
+        // SAFETY: `wide` ends with a zero and outlives the call.
+        let owner = unsafe { CreateEventW(std::ptr::null(), 0, 0, wide.as_ptr()) };
+        assert!(!owner.is_null());
+        assert!(!claim_name(&name, || {}));
+        assert!(!claim_name(&name, || {}));
+        // SAFETY: `owner` is a valid handle and is not used again.
+        assert_ne!(unsafe { CloseHandle(owner) }, 0);
+        assert!(claim_name(&name, || {}));
+    }
+}
