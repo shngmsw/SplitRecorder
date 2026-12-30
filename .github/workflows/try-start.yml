@@ -1,0 +1,41 @@
+# Only while finding out why the programs do not start on the runner. Goes before the merge.
+name: Try start
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/try-start.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  try:
+    runs-on: windows-latest
+    steps:
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh run download 52730054765 --name package
+          Expand-Archive *.zip .
+          Set-Location */transcribe
+          foreach ($arguments in @(), @('gpus')) {
+            $out = .\transcribe.exe @arguments 2>&1
+            "transcribe $arguments ended with 0x{0:X8}: $out" -f $LASTEXITCODE
+          }
+          Add-Type -Namespace N -Name K -MemberDefinition '
+            [DllImport("kernel32", SetLastError=true, CharSet=CharSet.Unicode)]
+            public static extern IntPtr LoadLibraryExW(string f, IntPtr h, uint flags);'
+          foreach ($f in Get-ChildItem *.dll) {
+            $h = [N.K]::LoadLibraryExW($f.FullName, 0, 8)
+            $e = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+            if ($h -eq 0) { "$($f.Name): error $e" } else { "$($f.Name): loads" }
+          }
+          Move-Item ggml-vulkan.dll ..
+          $out = .\transcribe.exe gpus 2>&1
+          "without ggml-vulkan.dll ended with 0x{0:X8}: $out" -f $LASTEXITCODE
+          exit 0
