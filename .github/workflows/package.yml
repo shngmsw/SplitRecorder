@@ -34,7 +34,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             cmake ninja-build zip g++-mingw-w64-x86-64-posix glslc libvulkan-dev spirv-headers
-      - run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
+      # Whatever Rust 1.101 links with this MinGW crashes when it starts, even an empty program.
+      - run: |
+          rustup toolchain install 1.97.1 --profile minimal --target x86_64-pc-windows-gnu
+          echo RUSTUP_TOOLCHAIN=1.97.1 >>"$GITHUB_ENV"
       - run: packaging/windows/package.sh
       - id: app
         run: |
@@ -52,7 +55,8 @@ jobs:
             target/package/*.zip
             target/package/notes.md
 
-  # Whether Windows finds the libraries for transcripts. The window needs a real screen.
+  # Whether the programs start on Windows and find their libraries. The runner has no graphics
+  # card, so the app may end with an error of its own, but it must not crash.
   start:
     needs: build
     runs-on: windows-latest
@@ -66,4 +70,9 @@ jobs:
         run: |
           Expand-Archive "${env:NAME}-windows-x64.zip" .
           & "${env:NAME}/transcribe/transcribe.exe" gpus
-          exit $LASTEXITCODE
+          "transcribe ended with 0x{0:X8}" -f $LASTEXITCODE
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $app = Start-Process "${env:NAME}/${env:NAME}.exe" -ArgumentList --demo -PassThru
+          if (-not $app.WaitForExit(15000)) { "The app runs."; $app.Kill(); exit 0 }
+          "The app ended with 0x{0:X8}" -f $app.ExitCode
+          if ($app.ExitCode -lt 0) { exit 1 }

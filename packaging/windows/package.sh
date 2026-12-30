@@ -4,7 +4,8 @@
 # On Linux, every part that the GPU needs comes from Ubuntu itself. The Vulkan SDK for Windows
 # would ask whoever builds to accept its terms. These packages are needed:
 #   cmake ninja-build zip g++-mingw-w64-x86-64-posix glslc libvulkan-dev spirv-headers
-# and `rustup target add x86_64-pc-windows-gnu`.
+# and Rust 1.97 with `rustup target add x86_64-pc-windows-gnu`. Newer ones may not work with this
+# MinGW: what 1.101 builds crashes when it starts.
 #
 # Arguments go to `cargo build`.
 set -euo pipefail
