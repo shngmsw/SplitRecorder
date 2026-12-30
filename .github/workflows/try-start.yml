@@ -7,7 +7,6 @@ on:
       - .github/workflows/try-start.yml
 
 permissions:
-  actions: read
   contents: read
 
 jobs:
@@ -17,13 +16,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: as-it-is, toolchain: stable, flags: '' }
-          - { name: older, toolchain: 1.97.1, flags: '' }
+          - { name: as-it-is, toolchain: stable }
+          - { name: older, toolchain: 1.97.1 }
           - { name: lld, toolchain: stable, flags: '-Clink-arg=-fuse-ld=lld' }
-          - { name: gnu-import, toolchain: stable, flags: '', import: gnu }
-          - { name: no-strip, toolchain: stable, flags: '-Cstrip=none' }
-    env:
-      GH_TOKEN: ${{ github.token }}
+          - { name: no-strip, toolchain: stable, strip: none }
+          - { name: no-lto, toolchain: stable, lto: 'off' }
+          - { name: self-contained, toolchain: stable, flags: '-Clink-self-contained=yes' }
+          - { name: debug, toolchain: stable, profile: dev }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,31 +31,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install --yes -qq --no-install-recommends g++-mingw-w64-x86-64-posix lld >/dev/null
           rustup toolchain install ${{ matrix.toolchain }} --profile minimal --target x86_64-pc-windows-gnu
-          mkdir -p /tmp/t/lib /tmp/t/bin /tmp/s && cd /tmp
-          gh run download 52730054765 --repo "$GITHUB_REPOSITORY" --name package
-          unzip -q ./*.zip && cp ./*/transcribe/*.dll t/bin/
-          import() {
-            { echo "LIBRARY $1"; echo EXPORTS
-              x86_64-w64-mingw32-objdump -p "t/bin/$1" | sed -n '/Ordinal\/Name Pointer/,/^$/p' |
-                awk 'NF > 1 && $NF !~ /Table/ { print $NF }'; } > "$2.def"
-            x86_64-w64-mingw32-dlltool -d "$2.def" -l "$2"
-          }
-          import libtranscribe.dll t/lib/libtranscribe.dll.a
-          printf '{"version":"0.6.0","commit":"fcdf11c","shared":true,"backend_dl":true,"module_dir":"bin","backends":["vulkan","cpu"],"metal_embed":false,"include_dir":"include","lib_dir":"lib","libraries":["transcribe"],"library_paths":[],"system_libs":[],"frameworks":[],"link_flags":[]}' > t/lib/transcribe-link.json
-          pip download -q --no-deps --only-binary=:all: --platform win_amd64 sherpa-onnx-core==2.0.4 -d w
-          unzip -q w/*.whl -d s
-          if [ "${{ matrix.import }}" = gnu ]; then
-            import sherpa-onnx-c-api.dll s/libsherpa-onnx-c-api.dll.a
-            rm s/sherpa_onnx/lib/*.lib && mv s/*.a s/sherpa_onnx/lib/
-          fi
       - run: |
-          cargo +${{ matrix.toolchain }} build --release --locked --target x86_64-pc-windows-gnu -p recorder-transcriber
-          mkdir out && cp target/x86_64-pc-windows-gnu/release/transcribe.exe out/${{ matrix.name }}.exe
-          x86_64-w64-mingw32-objdump -p out/*.exe | grep "DLL Name"
+          mkdir out hello && cd hello
+          printf 'fn main() { println!("hello"); }' > main.rs
+          rustc +${{ matrix.toolchain }} --target x86_64-pc-windows-gnu $RUSTFLAGS -O main.rs -o ../out/${{ matrix.name }}-hello.exe
+          cd ..
+          cargo +${{ matrix.toolchain }} build --profile ${{ matrix.profile || 'release' }} --locked --target x86_64-pc-windows-gnu -p recorder-cli
+          for exe in target/x86_64-pc-windows-gnu/*/*.exe; do cp "$exe" "out/${{ matrix.name }}-$(basename "$exe")"; done
+          ls -l out
         env:
-          SHERPA_ONNX_LIB_DIR: /tmp/s/sherpa_onnx/lib
-          TRANSCRIBE_DIR: /tmp/t
           RUSTFLAGS: ${{ matrix.flags }}
+          CARGO_PROFILE_RELEASE_LTO: ${{ matrix.lto || 'thin' }}
+          CARGO_PROFILE_RELEASE_STRIP: ${{ matrix.strip || 'symbols' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: exe-${{ matrix.name }}
@@ -66,21 +52,14 @@ jobs:
     needs: make
     if: always()
     runs-on: windows-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: exe-*
+          merge-multiple: true
       - shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          gh run download 52730054765 --name package
-          Expand-Archive *.zip .
-          $app = Get-Item */*.exe
-          $p = Start-Process $app -ArgumentList --demo -PassThru -RedirectStandardError app.err
-          if ($p.WaitForExit(15000)) { "the app ended with 0x{0:X8}" -f $p.ExitCode; Get-Content app.err } else { "the app runs"; $p.Kill() }
-          gh run download $env:GITHUB_RUN_ID --pattern 'exe-*' --dir exes
-          Copy-Item exes/*/*.exe (Get-Item */transcribe)
-          Set-Location */transcribe
           foreach ($exe in Get-ChildItem *.exe) {
             $out = & $exe.FullName 2>&1 | Out-String
             "$($exe.Name) ended with 0x{0:X8}: $($out.Length) letters" -f $LASTEXITCODE
