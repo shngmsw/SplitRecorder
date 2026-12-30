@@ -296,6 +296,8 @@ fn one_look(repo: &Repo) -> Vec<String> {
 }
 
 const NAME_FILE: &str = "crates/app/Cargo.toml";
+/// They stay as they were when the version came out, whatever the app is called later.
+const RELEASE_NOTES: &str = "docs/releases/";
 
 /// Renaming the app is one line in `NAME_FILE`, and then this lists what README.md still says.
 fn one_name(repo: &Repo) -> Vec<String> {
@@ -323,6 +325,7 @@ fn one_name(repo: &Repo) -> Vec<String> {
         .files
         .iter()
         .filter(|file| ![NAME_FILE, "README.md"].contains(&file.path.as_str()))
+        .filter(|file| !file.path.starts_with(RELEASE_NOTES))
         .filter(|file| file.path.contains(name) || file.text.contains(name))
         .map(|file| {
             format!(
@@ -452,6 +455,8 @@ mod tests {
             let mut repo = file(NAME_FILE, "[[bin]]\nname = \"hibiki\"\n");
             repo.files.extend(file("README.md", readme).files);
             repo.files.extend(file("docs/design.md", other).files);
+            repo.files
+                .extend(file("docs/releases/0.1.0.md", "hibiki").files);
             repo
         };
         assert!(one_name(&repo("# hibiki\nOpen `hibiki.exe --demo`", "the app")).is_empty());
