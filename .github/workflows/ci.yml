@@ -8,6 +8,17 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request makes the older run pointless. Runs on main all finish,
+# because each of them may publish a version.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  # Both only make the folder with what is built larger, and it goes into the cache.
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
 jobs:
   check:
     strategy:
@@ -15,12 +26,32 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # One build of the library instead of fourteen for different processors. No test runs it,
+      # and the build below still makes them all.
+      TRANSCRIBE_CMAKE_ARGS: -DGGML_CPU_ALL_VARIANTS=OFF
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - id: rust
+        shell: bash
+        run: echo "version=$(rustc --version | tr ' ()' '-')" >>"$GITHUB_OUTPUT"
+      # What is built of others' code. It stays the same until Cargo.lock or Rust changes.
+      - uses: actions/cache@v6
+        with:
+          key: ${{ github.job }}-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: ${{ github.job }}-${{ runner.os }}-${{ steps.rust.outputs.version }}-
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git
+            target
       - run: cargo xtask check
+      # Our own code is built every time, so it stays out of the cache.
+      - shell: bash
+        run: cargo clean $(cargo metadata --no-deps --format-version 1 | jq --raw-output '.packages[] | "--package " + .name')
 
   # Whether the programs in terms.tsv really say what it claims.
   sources:
@@ -31,11 +62,23 @@ jobs:
       - run: cargo xtask sources
 
   build:
-    needs: check
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal
+      - id: rust
+        shell: bash
+        run: echo "version=$(rustc --version | tr ' ()' '-')" >>"$GITHUB_OUTPUT"
+      # What is built of others' code. It stays the same until Cargo.lock or Rust changes.
+      - uses: actions/cache@v6
+        with:
+          key: ${{ github.job }}-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: ${{ github.job }}-${{ runner.os }}-${{ steps.rust.outputs.version }}-
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git
+            target
       # Without the GPU, which would need the Vulkan SDK here.
       - run: cargo build --release --locked --package recorder-app --package recorder-cli --package recorder-transcriber
       - uses: actions/upload-artifact@v7
@@ -44,3 +87,6 @@ jobs:
           path: |
             target/release/*.exe
             target/release/*.dll
+      # Our own code is built every time, so it stays out of the cache.
+      - shell: bash
+        run: cargo clean --release $(cargo metadata --no-deps --format-version 1 | jq --raw-output '.packages[] | "--package " + .name')
