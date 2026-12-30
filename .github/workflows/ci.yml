@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: echo "version=$(rustc --version | tr ' ()' '-')" >>"$GITHUB_OUTPUT"
       # What is built of others' code. It stays the same until Cargo.lock or Rust changes.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           key: ${{ github.job }}-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: ${{ github.job }}-${{ runner.os }}-${{ steps.rust.outputs.version }}-
@@ -51,7 +51,7 @@ jobs:
       - run: cargo xtask check
       # Our own code is built every time, so it stays out of the cache.
       - shell: bash
-        run: cargo clean $(cargo metadata --no-deps --format-version 1 | jq --raw-output '.packages[] | "--package " + .name')
+        run: cargo clean $(cargo metadata --no-deps --format-version 1 | jq --raw-output '.packages[] | "--package " + .name' | tr -d "\r")
 
   # Whether the programs in terms.tsv really say what it claims.
   sources:
@@ -70,7 +70,7 @@ jobs:
         shell: bash
         run: echo "version=$(rustc --version | tr ' ()' '-')" >>"$GITHUB_OUTPUT"
       # What is built of others' code. It stays the same until Cargo.lock or Rust changes.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           key: ${{ github.job }}-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: ${{ github.job }}-${{ runner.os }}-${{ steps.rust.outputs.version }}-
@@ -89,4 +89,4 @@ jobs:
             target/release/*.dll
       # Our own code is built every time, so it stays out of the cache.
       - shell: bash
-        run: cargo clean --release $(cargo metadata --no-deps --format-version 1 | jq --raw-output '.packages[] | "--package " + .name')
+        run: cargo clean --release $(cargo metadata --no-deps --format-version 1 | jq --raw-output '.packages[] | "--package " + .name' | tr -d "\r")
