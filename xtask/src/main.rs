@@ -14,7 +14,8 @@ const USAGE: &str = "usage:
   cargo xtask sources                               look up where the words in terms.tsv come from
   cargo xtask licenses <target> <file>              the licenses of everything in the package
   cargo xtask new-key <file for the secret key>     once, before the first version with updates
-  cargo xtask announce <version> <package> <secret key>";
+  cargo xtask check-key                             whether the secrets for signing work
+  cargo xtask announce <version> <package>          sign a version with those secrets";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -25,7 +26,8 @@ fn main() -> ExitCode {
         ["sources"] => words::check_sources(),
         ["new-key", secret] => release::new_key(secret),
         ["licenses", target, to] => licenses::write(target, to),
-        ["announce", version, package, secret] => release::announce(version, package, secret),
+        ["check-key"] => release::check_key(),
+        ["announce", version, package] => release::announce(version, package),
         _ => Err(USAGE.into()),
     };
     match result {

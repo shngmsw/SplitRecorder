@@ -59,7 +59,7 @@ Cargo.toml のバージョンがまだ公開されていなければ、main の 
 | アプリの名前は、画面の crate の Cargo.toml にある bin の名前と README だけに書く | `rule:one-name` |
 | 画面の言葉は crates/words/src/lib.rs だけに書き、terms.tsv にある実在のソフトの語だけで作る | `rule:words-live-in-one-file` `rule:words-are-real` `type:Words` `test:every_wording_that_was_ever_sent_back_is_refused` |
 | 受け取ったファイルは、あらかじめ決まった中身と一致したときだけ使う | `test:a_file_that_is_not_the_expected_one_is_thrown_away` `test:the_model_is_there_only_when_all_of_it_is` |
-| 配布する人の鍵で署名した新しいバージョンだけを入れる | `test:only_what_the_owner_signed_is_installed` `test:the_app_can_read_its_key_and_refuses_what_another_key_signed` `test:the_same_or_an_older_version_is_no_update` |
+| 配布する人の鍵で署名した新しいバージョンだけを入れる | `test:only_what_the_owner_signed_is_installed` `test:the_app_can_read_its_key_and_refuses_what_another_key_signed` `test:the_same_or_an_older_version_is_no_update` `test:only_the_key_that_the_app_trusts_signs_a_version` |
 | 更新のあと、前のアプリが終わりしだい新しいほうが起動する | `test:a_name_is_free_again_when_its_owner_ends_even_for_an_app_that_asked_before` |
 | 更新が途中で失敗したら、前のバージョンに戻し、新しいファイルも残さない | `test:an_update_that_fails_half_way_leaves_the_old_version` |
 | GPU は、測って速く、文章も合っているときだけ推奨にする | `test:the_gpu_is_recommended_only_when_it_is_faster_and_right` |
