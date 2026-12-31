@@ -128,7 +128,11 @@ impl Person {
     fn stop(&mut self) {
         let before = self.takes();
         self.press(&words::STOP_SHORT);
-        self.wait("the take in the list", |person| person.takes() > before);
+        // The list moves down once the devices are open again, and a press just then would miss.
+        self.wait("the take in the list", |person| {
+            let session = &person.harness.state().session;
+            person.takes() > before && !matches!(session, Session::Saving(_) | Session::Opening(_))
+        });
         self.presses = 0;
     }
 
