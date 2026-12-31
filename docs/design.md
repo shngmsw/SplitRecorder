@@ -128,9 +128,20 @@ GPU は Vulkan で使うので、NVIDIA、AMD、Intel のどれでも動く。�
 「更新」を押すと、ZIP を受け取って確かめ、アプリのフォルダーの中で新旧のファイルを入れ替えて開き直す。動いている
 exe も名前は変えられるので、古いファイルをよけてから新しいファイルを置く。途中で失敗したら全部戻す。
 
-秘密鍵はリポジトリにも GitHub にも置かない。
+鍵は最初に1回だけ、配布する人が自分のPCで作る。`cargo xtask new-key <秘密鍵のファイル>` を実行し、update.pub を
+コミットする。リポジトリの無いPCで実行したときは、秘密鍵の隣にできる `.pub` の中身を update.pub に入れる。
 
-1. 最初に1回だけ `cargo xtask new-key <秘密鍵のファイル>` を実行し、update.pub をコミットする。
-   リポジトリの無いPCで実行したときは、秘密鍵の隣にできる `.pub` の中身を update.pub に入れる。
-2. バージョンごとに `cargo xtask announce <バージョン> <ZIP> <秘密鍵のファイル>` を実行し、ZIP、`latest.txt`、
-   `latest.txt.minisig` をリリースに載せる。
+署名は GitHub の Release が行う。秘密鍵とそのパスワードは、GitHub の environment `release` に置き、main だけが
+使えるようにする。リポジトリのファイルには書かない。
+
+| シークレット | 中身 |
+| --- | --- |
+| `UPDATE_KEY` | 秘密鍵のファイルの中身 |
+| `UPDATE_KEY_PASSWORD` | 鍵を作ったときに決めたパスワード |
+
+Release は、組み立ての前に `cargo xtask check-key` で鍵を確かめ、組み立てのあとに `cargo xtask announce` で
+`latest.txt` と `latest.txt.minisig` を作り、ZIP と一緒に公開する。鍵が無いときや update.pub と合わないときは、
+公開せずに失敗する。Release を手で実行すると、鍵だけを確かめられる。
+
+GitHub のアカウントかワークフローを悪用されると、偽の更新に署名される。そのときは秘密鍵を消し、新しい鍵で作った
+アプリを手で入れ直してもらう。
