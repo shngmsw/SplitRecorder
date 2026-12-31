@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::Track;
 use crate::sound::Batch;
@@ -16,8 +16,11 @@ use crate::time::{Clock, Frames, Tick};
 
 const REOPEN_AFTER: Duration = Duration::from_millis(500);
 const OPEN_TIMEOUT: Duration = Duration::from_secs(8);
+/// The last read and closing the device take far less.
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(3);
 /// Longer than it takes to make two files, so a take can start in the past.
 const REPLAY: Duration = Duration::from_secs(5);
+const CLOSE_CHECK: Duration = Duration::from_millis(5);
 const IDLE_CHECK: Duration = Duration::from_millis(250);
 
 #[derive(Clone, Debug, thiserror::Error)]
@@ -105,6 +108,8 @@ impl Shared {
 enum Message {
     Sound(Track, Batch),
     Begin(Box<Take>),
+    /// Only the last sound is still to come.
+    Ending,
     End(Tick),
 }
 
@@ -113,7 +118,7 @@ struct Live {
     clock: Arc<dyn Clock>,
     stop: Arc<AtomicBool>,
     tracks: Vec<Arc<Shared>>,
-    inputs: Vec<JoinHandle<()>>,
+    inputs: Vec<(Track, JoinHandle<()>)>,
     messages: Sender<Message>,
     files: Option<JoinHandle<Result<Option<Finished>, hound::Error>>>,
 }
@@ -138,8 +143,13 @@ impl Live {
         let files = self.files.take()?;
         let end = self.clock.now();
         self.stop.store(true, Ordering::Relaxed);
-        for input in self.inputs.drain(..) {
-            input.join().ok();
+        self.messages.send(Message::Ending).ok();
+        // What an input sent before the end is in the files even when the input itself hangs.
+        let asked = Instant::now();
+        for (_, input) in self.inputs.drain(..) {
+            while !input.is_finished() && asked.elapsed() < CLOSE_TIMEOUT {
+                std::thread::sleep(CLOSE_CHECK);
+            }
         }
         self.messages.send(Message::End(end)).ok();
         files.join().ok()
@@ -158,6 +168,14 @@ pub struct Listening(Live);
 impl Listening {
     /// Opens every input, or none.
     pub fn start(clock: Arc<dyn Clock>, inputs: Inputs) -> Result<Self, StartError> {
+        Self::start_within(OPEN_TIMEOUT, clock, inputs)
+    }
+
+    fn start_within(
+        patience: Duration,
+        clock: Arc<dyn Clock>,
+        inputs: Inputs,
+    ) -> Result<Self, StartError> {
         let (messages, received) = mpsc::channel();
         let (opened, openings) = mpsc::channel();
         let mut live = Live {
@@ -176,18 +194,19 @@ impl Listening {
             });
             live.tracks.push(shared.clone());
             let (stop, messages, opened) = (live.stop.clone(), messages.clone(), opened.clone());
-            live.inputs.push(std::thread::spawn(move || {
+            let input = std::thread::spawn(move || {
                 capture(&*source, &shared, &stop, &messages, &opened);
-            }));
+            });
+            live.inputs.push((track, input));
         }
         live.files = Some(std::thread::spawn(move || write(&received, &*clock)));
 
-        for _ in Track::ALL {
-            match openings.recv_timeout(OPEN_TIMEOUT) {
-                Ok((_, Ok(()))) => {}
-                Ok((track, Err(error))) => return Err(StartError::Input { track, error }),
-                Err(_) => return Err(StartError::Timeout),
-            }
+        let mut answered = Vec::new();
+        if let Err(error) = wait_for_all(&openings, patience, &mut answered) {
+            // A driver that hangs would hold up the message as well. Its thread is left alone,
+            // and closes the device at once if the driver answers after all.
+            live.inputs.retain(|(track, _)| answered.contains(track));
+            return Err(error);
         }
         Ok(Self(live))
     }
@@ -253,12 +272,30 @@ impl Recording {
     }
 }
 
+type Opening = (Track, Result<(), CaptureError>);
+
+fn wait_for_all(
+    openings: &Receiver<Opening>,
+    patience: Duration,
+    answered: &mut Vec<Track>,
+) -> Result<(), StartError> {
+    let asked = Instant::now();
+    while answered.len() < Track::ALL.len() {
+        let left = patience.saturating_sub(asked.elapsed());
+        let opening = openings.recv_timeout(left);
+        let (track, result) = opening.map_err(|_| StartError::Timeout)?;
+        answered.push(track);
+        result.map_err(|error| StartError::Input { track, error })?;
+    }
+    Ok(())
+}
+
 fn capture(
     source: &dyn Source,
     shared: &Shared,
     stop: &AtomicBool,
     sound: &Sender<Message>,
-    opened: &Sender<(Track, Result<(), CaptureError>)>,
+    opened: &Sender<Opening>,
 ) {
     let mut stream = match source.open() {
         Ok(stream) => {
@@ -304,6 +341,7 @@ fn write(
 ) -> Result<Option<Finished>, hound::Error> {
     let mut take: Option<Box<Take>> = None;
     let mut recent: VecDeque<(Track, Batch)> = VecDeque::new();
+    let mut is_ending = false;
     loop {
         match (messages.recv_timeout(IDLE_CHECK), &mut take) {
             (Ok(Message::Sound(track, batch)), Some(take)) => take.push(track, &batch)?,
@@ -323,13 +361,15 @@ fn write(
                 }
                 take = Some(new);
             }
+            (Ok(Message::Ending), _) => is_ending = true,
             (Ok(Message::End(end)), _) => return take.map(|take| take.finish(end)).transpose(),
             (Err(RecvTimeoutError::Timeout), _) => {}
             (Err(RecvTimeoutError::Disconnected), _) => {
                 return take.map(|take| take.finish(clock.now())).transpose();
             }
         }
-        if let Some(take) = &mut take {
+        // Silence from after the end would make the files longer than the take.
+        if let Some(take) = take.as_mut().filter(|_| !is_ending) {
             take.fill_idle(clock.now())?;
         }
     }
@@ -338,6 +378,7 @@ fn write(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::demo::DemoClock;
     use crate::sound::Packet;
 
     struct Stopped(Tick);
@@ -346,6 +387,158 @@ mod tests {
         fn now(&self) -> Tick {
             self.0
         }
+    }
+
+    /// Opens only when the test says so, like a driver that hangs.
+    struct Stuck {
+        until: Mutex<Receiver<()>>,
+        closed: Sender<()>,
+    }
+
+    struct Closes(Sender<()>);
+
+    impl Source for Stuck {
+        fn open(&self) -> Result<Box<dyn Stream>, CaptureError> {
+            self.until.lock().unwrap().recv().ok();
+            Ok(Box::new(Closes(self.closed.clone())))
+        }
+    }
+
+    impl Stream for Closes {
+        fn read(&mut self) -> Result<Batch, CaptureError> {
+            Err(CaptureError("not asked for any more".into()))
+        }
+    }
+
+    impl Drop for Closes {
+        fn drop(&mut self) {
+            self.0.send(()).ok();
+        }
+    }
+
+    /// Is heard for half a second and goes away. Opening it again hangs.
+    struct Lost {
+        opened_before: AtomicBool,
+        first: Box<dyn Source>,
+        then: Stuck,
+    }
+
+    struct Leaves {
+        stream: Box<dyn Stream>,
+        at: Instant,
+    }
+
+    impl Source for Lost {
+        fn open(&self) -> Result<Box<dyn Stream>, CaptureError> {
+            if self.opened_before.swap(true, Ordering::Relaxed) {
+                return self.then.open();
+            }
+            Ok(Box::new(Leaves {
+                stream: self.first.open()?,
+                at: Instant::now() + Duration::from_millis(500),
+            }))
+        }
+    }
+
+    impl Stream for Leaves {
+        fn read(&mut self) -> Result<Batch, CaptureError> {
+            if Instant::now() > self.at {
+                return Err(CaptureError("unplugged".into()));
+            }
+            self.stream.read()
+        }
+    }
+
+    #[test]
+    fn a_device_that_never_comes_back_does_not_hold_up_the_end_of_a_take() {
+        let dir = std::env::temp_dir().join(format!("recorder-lost-{}", std::process::id()));
+        std::fs::remove_dir_all(&dir).ok();
+        let (release, until) = mpsc::channel();
+        let (closed, closes) = mpsc::channel();
+        let clock = DemoClock::default();
+        let mic = Box::new(Lost {
+            opened_before: AtomicBool::new(false),
+            first: clock.inputs().mic,
+            then: Stuck {
+                until: Mutex::new(until),
+                closed,
+            },
+        });
+        let inputs = Inputs {
+            mic,
+            ..clock.inputs()
+        };
+        let recording = Recording::start(Arc::new(clock), inputs, &dir).unwrap();
+        std::thread::sleep(Duration::from_millis(1_000));
+        let length = recording.elapsed();
+        let (sender, answer) = mpsc::channel();
+        std::thread::spawn(move || {
+            sender.send(recording.stop()).ok();
+        });
+        let finished = answer.recv_timeout(Duration::from_secs(8));
+        let finished = finished.expect("the device holds up the end").unwrap();
+
+        // Everything until the device went away is there, and the other track is whole.
+        let late = finished.length.duration().abs_diff(length);
+        assert!(late < Duration::from_millis(200), "{late:?}");
+        let loud = |path: &PathBuf| -> Vec<bool> {
+            let mut reader = hound::WavReader::open(path).unwrap();
+            let tenth = 4_800 * usize::from(reader.spec().channels);
+            let samples: Vec<i32> = reader.samples::<i32>().map(Result::unwrap).collect();
+            let tenths = samples.chunks_exact(tenth);
+            tenths.map(|t| t.iter().any(|s| s.abs() > 1_000)).collect()
+        };
+        let (mic, pc) = (loud(&finished.mic[0]), loud(&finished.pc[0]));
+        assert_eq!(mic.len(), pc.len());
+        assert!(mic[..3].iter().all(|loud| *loud), "{mic:?}");
+        assert!(mic[8..].iter().all(|loud| !*loud), "{mic:?}");
+        assert!(pc[..9].iter().all(|loud| *loud), "{pc:?}");
+
+        // When the driver answers after all, the device is closed and the files stay as they are.
+        let bytes = std::fs::read(&finished.mic[0]).unwrap();
+        release.send(()).unwrap();
+        closes.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(std::fs::read(&finished.mic[0]).unwrap() == bytes);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    struct Broken;
+
+    impl Source for Broken {
+        fn open(&self) -> Result<Box<dyn Stream>, CaptureError> {
+            Err(CaptureError("no device".into()))
+        }
+    }
+
+    fn error_while_the_pc_is_stuck(mic: Box<dyn Source>) -> StartError {
+        let (release, until) = mpsc::channel();
+        let (closed, closes) = mpsc::channel();
+        let pc = Box::new(Stuck {
+            until: Mutex::new(until),
+            closed,
+        });
+        let (sender, answer) = mpsc::channel();
+        std::thread::spawn(move || {
+            let clock = Arc::new(DemoClock::default());
+            let patience = Duration::from_millis(300);
+            let started = Listening::start_within(patience, clock, Inputs { mic, pc });
+            sender.send(started.err()).ok();
+        });
+        let error = answer.recv_timeout(Duration::from_secs(5));
+        let error = error.expect("the device holds up the message").unwrap();
+        // When the driver answers after all, the device is closed at once.
+        assert!(closes.try_recv().is_err());
+        release.send(()).unwrap();
+        closes.recv_timeout(Duration::from_secs(5)).unwrap();
+        error
+    }
+
+    #[test]
+    fn a_device_that_never_answers_does_not_hold_up_the_message() {
+        let error = error_while_the_pc_is_stuck(DemoClock::default().inputs().mic);
+        assert!(matches!(error, StartError::Timeout));
+        let error = error_while_the_pc_is_stuck(Box::new(Broken));
+        assert!(matches!(error, StartError::Input { track, .. } if track == Track::Mic));
     }
 
     /// The files take three seconds to make, and every packet of that time arrives first.
