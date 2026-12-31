@@ -46,6 +46,7 @@ struct Shared {
     seek: Option<Frames>,
     paused: bool,
     stop: bool,
+    has_files: bool,
     end: Option<Result<(), String>>,
 }
 
@@ -92,10 +93,15 @@ impl Player {
 }
 
 impl Drop for Player {
-    /// Waits, so that the files are closed and can be moved right after.
+    /// Waits, so that the files are closed and can be moved right after. Before they are open
+    /// there is nothing to wait for but the speaker, and its driver can hang.
     fn drop(&mut self) {
-        lock(&self.shared).stop = true;
-        if let Some(thread) = self.thread.take() {
+        let has_files = {
+            let mut shared = lock(&self.shared);
+            shared.stop = true;
+            shared.has_files
+        };
+        if let Some(thread) = self.thread.take_if(|_| has_files) {
             thread.join().ok();
         }
     }
@@ -106,9 +112,16 @@ fn lock(shared: &Mutex<Shared>) -> MutexGuard<'_, Shared> {
 }
 
 fn play(reader: OpenReader, speaker: OpenSpeaker, shared: &Mutex<Shared>) -> Result<(), PlayError> {
+    let mut speaker = speaker()?;
+    {
+        let mut shared = lock(shared);
+        if shared.stop {
+            return Ok(());
+        }
+        shared.has_files = true;
+    }
     let mut reader = reader()?;
     lock(shared).length = reader.length();
-    let mut speaker = speaker()?;
     let (mut paused, mut sent, mut at_end) = (false, Frames::ZERO, false);
     let (mut block, mut samples) = (Vec::new(), Vec::new());
     loop {
@@ -205,6 +218,8 @@ impl Speaker for SilentSpeaker {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::mpsc;
+
     use super::*;
     use crate::sound::Channels;
 
@@ -297,6 +312,34 @@ mod tests {
         wait(|| player.end().is_some());
         assert_eq!(player.end(), Some(Ok(())));
         assert_eq!(player.position(), player.length());
+    }
+
+    #[test]
+    fn a_speaker_that_never_opens_does_not_hold_up_the_window_or_the_files() {
+        let (release, until) = mpsc::channel();
+        let (opened, opens) = mpsc::channel();
+        let reader = Box::new(move || {
+            opened.send(()).ok();
+            short()()
+        });
+        let speaker = Box::new(move || {
+            until.recv().ok();
+            SilentSpeaker::open()
+        });
+        let player = Player::start(reader, speaker);
+        std::thread::sleep(Duration::from_millis(50));
+        let (dropped, drops) = mpsc::channel();
+        std::thread::spawn(move || {
+            drop(player);
+            dropped.send(()).ok();
+        });
+        let waited = drops.recv_timeout(Duration::from_secs(3));
+        waited.expect("the speaker holds up the window");
+        // An open file could not be moved, and nobody would close it. Once the speaker is there
+        // after all, the thread ends without having touched any.
+        release.send(()).unwrap();
+        let touched = opens.recv_timeout(Duration::from_secs(3));
+        assert_eq!(touched, Err(mpsc::RecvTimeoutError::Disconnected));
     }
 
     #[test]

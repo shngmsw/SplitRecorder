@@ -49,6 +49,8 @@ Cargo.toml のバージョンがまだ公開されていなければ、main の 
 | マイクが抜けても録音を続ける | `test:an_unplugged_headset_comes_back_into_the_same_file` |
 | 録音中は、PCを自動でスリープさせない | `test:windows_agrees_to_stay_awake` |
 | 機器のドライバーが応答しなくても、8秒で知らせる | `test:a_device_that_never_answers_does_not_hold_up_the_message` |
+| 録音中に切れた機器が応答しなくても、停止すると保存が終わる | `test:a_device_that_never_comes_back_does_not_hold_up_the_end_of_a_take` |
+| 再生の機器が応答しなくても、画面は止まらない | `test:a_speaker_that_never_opens_does_not_hold_up_the_window_or_the_files` |
 | 設定ファイルが壊れていても開ける | `test:settings_come_back_as_they_were_left` |
 | 2つ同時に動かさない | `test:a_second_start_shows_the_first_app_instead` |
 | 落ちる書き方をしない | `lint:unwrap_used` `lint:expect_used` `lint:panic` `lint:indexing_slicing` |
