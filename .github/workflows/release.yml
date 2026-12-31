@@ -54,9 +54,10 @@ jobs:
             echo "::error::CI has not passed on $COMMIT."
             exit 1
           fi
-          # The first version has no older one to tell about it. An app that is out there takes
-          # only what the owner signed, and would never hear of a version without a signature.
-          if [ "$version" != 0.1.0 ]; then
+          # An app that is out there takes only what the owner signed, and never hears of a version
+          # without a signature. The first version had no older one to tell about it, and the
+          # owner chose to publish 0.1.1 without. Every later one needs a signature.
+          if [ "$version" != 0.1.0 ] && [ "$version" != 0.1.1 ]; then
             echo "::error::$version needs latest.txt and its signature, and nothing makes them here yet."
             exit 1
           fi
